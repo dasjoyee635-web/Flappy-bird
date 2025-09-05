@@ -21,5 +21,5 @@ A simple Flappy Bird style browser game with a light blue background, sound effe
 - `over.wav` — game over sound.
 
 ## 🚀 Play Online
-After enabling **GitHub Pages**, your game will be available at:
+After enabling **GitHub Pages**, your game will be available at:https://dasjoyee635-web.github.io/Flappy-bird/
 
