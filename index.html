@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flappy Bird Simple</title>
+  <style>
+    body {
+      background-color: #add8e6; /* হালকা নীল ব্যাকগ্রাউন্ড */
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+    }
+    h2 {
+      margin: 15px 0 5px 0;
+      color: #333;
+    }
+    #gameContainer {
+      width: 300px;
+      height: 500px;
+      background-color: #b0d8ff;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- উপরের লেখা -->
+  <h2>Host &amp; Designed by Joyee Das</h2>
+
+  <!-- গেম কন্টেইনার -->
+  <div id="gameContainer">
+    <canvas id="gameCanvas" width="300" height="500"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // সাউন্ড ফাইল (flappy ফোল্ডারে jump.wav, score.wav, over.wav থাকতে হবে)
+    const jumpSound = new Audio('jump.wav');
+    const scoreSound = new Audio('score.wav');
+    const overSound = new Audio('over.wav');
+
+    // গেমের ভেরিয়েবল
+    let frames = 0;
+    let score = 0;
+    let best = 0;
+    let pipes = [];
+    let birdY = 150;
+    let birdVel = 0;
+    let gameStarted = false;
+
+    function drawBird() {
+      ctx.fillStyle = 'red';
+      ctx.beginPath();
+      ctx.arc(50, birdY, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawPipes() {
+      pipes.forEach(pipe => {
+        ctx.fillStyle = 'green';
+        ctx.fillRect(pipe.x, 0, 30, pipe.top);
+        ctx.fillRect(pipe.x, canvas.height - pipe.bottom, 30, pipe.bottom);
+      });
+    }
+
+    function update() {
+      if (!gameStarted) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#000";
+        ctx.font = "16px Arial";
+        ctx.fillText("Score: " + score, 10, 20);
+        ctx.fillText("Best: " + best, 10, 40);
+        ctx.fillText("Press Space / Click to Start", 40, canvas.height / 2);
+        drawBird();
+        return;
+      }
+
+      frames++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // pipes
+      if (frames % 100 === 0) {
+        let top = Math.random() * 200 + 50;
+        let gap = 100;
+        pipes.push({
+          x: canvas.width,
+          top: top,
+          bottom: canvas.height - top - gap
+        });
+      }
+
+      pipes.forEach((pipe, index) => {
+        pipe.x -= 2;
+
+        // collision
+        if (50 + 10 > pipe.x && 50 - 10 < pipe.x + 30) {
+          if (birdY - 10 < pipe.top || birdY + 10 > canvas.height - pipe.bottom) {
+            overSound.play();
+            resetGame();
+          }
+        }
+
+        // score
+        if (pipe.x + 30 === 50) {
+          score++;
+          scoreSound.play();
+          if (score > best) best = score;
+        }
+
+        if (pipe.x + 30 < 0) pipes.splice(index, 1);
+      });
+
+      // bird physics
+      birdVel += 0.3;
+      birdY += birdVel;
+
+      if (birdY + 10 >= canvas.height) {
+        overSound.play();
+        resetGame();
+      }
+
+      ctx.fillStyle = "#000";
+      ctx.font = "16px Arial";
+      ctx.fillText("Score: " + score, 10, 20);
+      ctx.fillText("Best: " + best, 10, 40);
+
+      drawPipes();
+      drawBird();
+    }
+
+    function resetGame() {
+      score = 0;
+      pipes = [];
+      birdY = 150;
+      birdVel = 0;
+      gameStarted = false;
+    }
+
+    function jump() {
+      if (!gameStarted) {
+        gameStarted = true;
+        frames = 0;
+        score = 0;
+        pipes = [];
+        birdY = 150;
+        birdVel = 0;
+      }
+      birdVel = -5;
+      jumpSound.play();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        jump();
+      }
+    });
+    document.addEventListener('click', jump);
+
+    function loop() {
+      update();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
+
+
+
+
